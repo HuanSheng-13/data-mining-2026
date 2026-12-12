@@ -2,7 +2,7 @@
 
 完成图像无监督聚类、图像异常检测、时间序列预测和无监督疾病判断四项必做任务，以及选做拓展二：企业财务问答Agent。
 
-拓展二已完成全部37题train和首次正式19题test，官方支持率分别为94.59%和94.74%。方法与运行见[Agent开发说明](extension2_finance_agent/README.md)，分析见[初版报告](report/extension2.md)，预测、工具日志与评分索引见[结果说明](results/README.md#extension2)。
+拓展二已完成全部37题train和首次正式19题test，官方支持率分别为94.59%和94.74%。方法与运行见[Agent开发说明](extension2_finance_agent/README.md)，分析见[实验分析](report/extension2.md)，预测、工具日志与评分索引见[结果说明](results/README.md#extension2)。
 
 ## 项目结构
 
@@ -23,7 +23,7 @@ data-mining-2026/
 │   └── extension2/                 # train/test预测、工具日志、评分与冻结证据
 └── report/
     ├── task1.md … task4.md         # 四项必做任务的实验报告
-    └── extension2.md               # 财务问答Agent初版报告
+    └── extension2.md               # 财务问答Agent实验分析
 ```
 
 ## 数据存放方式
@@ -76,7 +76,7 @@ data/
         └── TASK.md
 ```
 
-运行四项必做任务不需要FinanceQA数据或API密钥。`course-report-template.zip` 是报告模板。可复制的PowerShell解压命令见 [data/README.md](data/README.md)。原始数据不提交Git，派生索引与新运行输出另存。
+运行四项必做任务不需要FinanceQA数据或API密钥。`course-report-template.zip` 是报告模板。详细数据组织说明见 [data/README.md](data/README.md)。原始数据不提交Git，派生索引与新运行输出另存。
 
 ## 环境配置
 
@@ -98,6 +98,8 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
 ```
+
+后续命令均在仓库根目录执行，直接调用虚拟环境的Python，无需激活环境。
 
 根目录 `requirements.txt` 包含四项任务、测试及其传递依赖的锁定版本；PyTorch和torchvision使用CPU版本。
 拓展二运行仅使用Python标准库，测试复用其中的pytest，无需另装Agent框架。
@@ -136,18 +138,18 @@ py -3.11 -m venv .venv
 ### 运行
 
 ```powershell
-.\.venv\Scripts\python.exe task2_image_anomaly/main.py --data-dir data/image_anomaly --output-dir results/task2/reproduced --experiment all --epochs 10 --device cpu --seed 42 --save-heatmaps
+.\.venv\Scripts\python.exe task2_image_anomaly/main.py --data-dir data/image_anomaly --output-dir results/task2/reproduced --device cpu --seed 42 --save-heatmaps
 ```
 
-输出位于 `results/task2/reproduced/`，包含AE基线、记忆库主方案和融合分析。本次保存的AE对照为10轮训练，因此命令显式指定 `--epochs 10`；若只运行主方案，将 `--experiment all` 改为 `--experiment patchcore`。
+输出位于 `results/task2/reproduced/patchcore/`，包含主方法的指标、分数分布、ROC曲线和热力图。
 
 ### 方法
 
-冻结ResNet-18，提取多尺度局部特征并构建正常patch记忆库，取最近邻距离最大的3个patch的均值作为异常分数。每类180张正常图像用于拟合、20张用于校准，阈值由正常校准分数的99%分位数确定；训练异常图像不参与拟合。
+冻结ResNet-18，提取多尺度局部特征并构建正常patch记忆库，对每个patch计算到记忆库的最近邻距离，再取距离最大的3个patch的距离均值作为图像异常分数。每类180张正常图像用于拟合、20张用于校准，阈值由正常校准分数的99%分位数确定；训练异常图像不参与拟合。
 
 ### 结果
 
-hazelnut、zipper的主方案AUROC分别为1.0000、0.94375，异常检出率分别为100%、86.67%。10轮AE重建基线较弱，融合未进一步改善主方案；融合权重使用测试标签选择，只作为探索分析。
+hazelnut、zipper的主方案AUROC分别为1.0000、0.94375，异常检出率分别为100%、86.67%。
 
 [实验报告](report/task2.md) · [结果文件说明](results/README.md#task2)
 
@@ -229,7 +231,7 @@ LOF测试ROC-AUC为0.9628，检出94个患病样本中的80个，误报117个正
 .\.venv\Scripts\python.exe -X utf8 -m extension2_finance_agent evaluate --split test --predictions extension2_finance_agent/outputs/test_reproduce/predictions.json --output extension2_finance_agent/outputs/test_reproduce/score.json
 ```
 
-首次正式test的答案、冻结文件和评分已保存在 `results/extension2/test/`，上述命令用于另建复现。每题状态独立，全部作答后才评分；不得用test参考答案或反馈调整方法。文档调整也会改变快照指纹，不能直接复用历史冻结文件。
+首次正式test的答案、冻结文件和评分已保存在 `results/extension2/test/`，上述命令用于另建复现。每题状态独立，全部作答后才评分；不得用test参考答案或反馈调整方法。文档调整也会改变快照指纹，不能直接复用历史冻结文件。模型服务可能发生更新，即使温度为0，也不保证重跑的答案、评分和耗时与历史结果完全相同；历史原始答案与日志用于核对报告数值。
 
 ### 方法
 
@@ -239,7 +241,7 @@ LOF测试ROC-AUC为0.9628，检出94个患病样本中的80个，误报117个正
 
 train获支持35/37（94.59%），首次正式test获支持18/19（94.74%）；56题均完成，37项自动化测试通过。自动支持率不代表逐句人工确认的完整正确率，三条矛盾结果及其来源分析原样保留。
 
-[初版实验报告](report/extension2.md) · [结果文件说明](results/README.md#extension2) · [完整开发与运行说明](extension2_finance_agent/README.md)
+[实验分析](report/extension2.md) · [结果文件说明](results/README.md#extension2) · [完整开发与运行说明](extension2_finance_agent/README.md)
 
 ## 验证检查
 

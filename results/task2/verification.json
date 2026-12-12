@@ -1,9 +1,33 @@
 {
-  "tests_passed": 8,
-  "full_pipeline_epochs": 10,
   "full_pipeline_backbone": "resnet18",
   "cpu_primary_repeat_scores_identical": true,
   "threshold_source": "held_out_normal_calibration",
   "fit_count_per_category": 180,
-  "calibration_count_per_category": 20
+  "calibration_count_per_category": 20,
+  "scope": "Historical primary-method repeat check; current tests are reported separately.",
+  "current_primary_validation": {
+    "date": "2026-12-12",
+    "device": "cpu",
+    "threads": 2,
+    "seed": 42,
+    "tests_passed": 2,
+    "test_score_counts": {
+      "hazelnut": 55,
+      "zipper": 47
+    },
+    "calibration_score_counts": {
+      "hazelnut": 20,
+      "zipper": 20
+    },
+    "test_scores_identical_to_saved": true,
+    "calibration_scores_identical_to_saved": true,
+    "source_sha256": {
+      "task2_image_anomaly/main.py": "f99990aad2b08a5aef5f3e82f17e1fea86f6ed80fad94a7b8c1549446fd3f94e",
+      "task2_image_anomaly/scripts/run_patchcore.py": "5b6065de55da16683a174401484a975b1abf8df59a697433dd57b7a604017964",
+      "task2_image_anomaly/src/dataset.py": "f948fc7b91f22fdc82f05d6e868a9ee8cb6d58ccd4badec4665a5024261ffe59",
+      "task2_image_anomaly/src/metrics.py": "c431d1f84be20121856ec00f09a98b3674a5540c58676293b02ee5e19843ca17",
+      "task2_image_anomaly/src/patchcore.py": "eba0848c387d2d8c3a9de96abea94bf1f2622861bc9f448cb582255afb96cedb",
+      "task2_image_anomaly/tests/test_reproducibility_and_heatmap.py": "422e29615f1910b3c4cd50cda91d1c8d508dbe115e178afb9a8657d5d4f643ec"
+    }
+  }
 }

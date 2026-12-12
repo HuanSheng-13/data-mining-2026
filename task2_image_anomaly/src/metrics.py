@@ -89,7 +89,7 @@ def save_patch_heatmap(img: np.ndarray, patch_scores: np.ndarray, save_path: str
     """将 patch 级异常分数叠加为热力图。
 
     ``patch_grid`` 来自本次特征提取的实际网格，而不是假定所有骨干都是 64×64。
-    例如默认 AE 为 64×64，WideResNet 的 layer2 为 32×32。
+    本方法的 ResNet-18 特征网格为 32×32。
     """
     h, w = img.shape[:2]
     grid_h, grid_w = patch_grid

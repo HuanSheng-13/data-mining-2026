@@ -1,22 +1,14 @@
-"""Pytest regressions for initialization, calibration and heatmap grids."""
+"""Pytest regressions for normal calibration and heatmap grids."""
 
 import numpy as np
 import torch
 
-from task2_image_anomaly.src.autoencoder import AutoEncoderDetector
 from task2_image_anomaly.src.metrics import (
     evaluate_binary,
     normal_quantile_threshold,
     save_patch_heatmap,
 )
 from task2_image_anomaly.src.patchcore import PatchCore
-
-
-def test_seed_is_applied_before_autoencoder_initialization():
-    first = AutoEncoderDetector(device="cpu", seed=42)
-    second = AutoEncoderDetector(device="cpu", seed=42)
-    for left, right in zip(first.model.parameters(), second.model.parameters()):
-        assert torch.equal(left, right)
 
 
 def test_threshold_comes_from_normal_calibration_not_test_labels():
@@ -26,7 +18,7 @@ def test_threshold_comes_from_normal_calibration_not_test_labels():
 
 
 def test_heatmap_uses_actual_32_by_32_patch_grid(tmp_path):
-    # A WideResNet-style grid has 1024 patches, rather than the AE's 4096.
+    # ResNet-18 produces a 32 x 32 patch grid for 256 x 256 input.
     def feature_extractor(images):
         count = images.shape[0] * 1024 * 4
         return torch.arange(count, dtype=torch.float32).reshape(images.shape[0], 1024, 4)

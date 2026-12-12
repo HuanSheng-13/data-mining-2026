@@ -1,7 +1,7 @@
 """PatchCore 无监督图像异常检测实现。
 
-方法概述（Roth et al., CVPR 2022）：
-1) 使用 ImageNet 预训练的 WideResNet-50 提取正常图像的多尺度 patch 特征；
+借鉴 Roth et al.（CVPR 2022）的局部记忆库思路，本实现使用 ResNet-18 与 Top-3 聚合：
+1) 使用 ImageNet 预训练的 ResNet-18 提取正常图像的多尺度 patch 特征；
 2) 将训练集全部正常 patch 特征构建为"记忆库"，并用 Coreset 采样压缩，降低存储与
    最近邻搜索开销；
 3) 测试时，逐 patch 计算其与记忆库的最近邻距离，取 Top-k 距离均值作为图像级异常分数。
@@ -48,40 +48,6 @@ class ResNet18FeatureExtractor(nn.Module):
         return torch.cat([f2, f3], dim=1).flatten(2).transpose(1, 2)
 
 
-class WideResNetFeatureExtractor(nn.Module):
-    """从预训练 WideResNet-50 的 layer2/layer3 提取多尺度特征。"""
-
-    def __init__(self, backbone: str = "wide_resnet50_2", device: str = "cpu"):
-        super().__init__()
-        weights = models.Wide_ResNet50_2_Weights.IMAGENET1K_V1
-        net = models.wide_resnet50_2(weights=weights)
-        # 提取 layer2、layer3 的输出
-        self.extractor = create_feature_extractor(
-            net, return_nodes=["layer2", "layer3"]
-        )
-        self.extractor.eval().to(device)
-        self.device = device
-        # 冻结参数（仅作为特征提取器）
-        for p in self.extractor.parameters():
-            p.requires_grad = False
-
-    @torch.no_grad()
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """输入 Bx3xHxW 图像，返回对齐后的 patch 特征 Bx(H'*W')xD。
-        layer2 输出 64x64x512，layer3 输出 32x32x1024，双线性上采样到 64x64 后拼接。
-        """
-        feats = self.extractor(x)
-        f2 = feats["layer2"]   # B x 512 x 64 x 64
-        f3 = feats["layer3"]   # B x 1024 x 32 x 32
-        f3 = nn.functional.interpolate(
-            f3, size=f2.shape[-2:], mode="bilinear", align_corners=False
-        )
-        feat = torch.cat([f2, f3], dim=1)          # B x 1536 x 64 x 64
-        b, d, h, w = feat.shape
-        feat = feat.permute(0, 2, 3, 1).reshape(b, h * w, d)  # B x 4096 x 1536
-        return feat
-
-
 def _l2_distance_matrix(a: torch.Tensor, b: torch.Tensor, chunk: int = 64) -> torch.Tensor:
     """分块计算两批特征间的欧氏距离矩阵，避免一次性峰值内存。"""
     a = a.float()
@@ -110,11 +76,11 @@ class PatchCore:
         top_k: 图像级分数取 Top-k 个 patch 距离的均值
     """
 
-    def __init__(self, device: str = "cpu", backbone: str = "wide_resnet50_2",
-                 coreset_ratio: float = 0.1, max_pool: int = 10000, top_k: int = 9,
+    def __init__(self, device: str = "cpu", backbone: str = "resnet18",
+                 coreset_ratio: float = 0.1, max_pool: int = 10000, top_k: int = 3,
                  random_state: int = 42, feature_extractor=None):
         self.device = device
-        self.feature_extractor = feature_extractor or WideResNetFeatureExtractor(backbone, device)
+        self.feature_extractor = feature_extractor or ResNet18FeatureExtractor(device)
         self.coreset_ratio = coreset_ratio
         self.max_pool = max_pool
         self.top_k = top_k
