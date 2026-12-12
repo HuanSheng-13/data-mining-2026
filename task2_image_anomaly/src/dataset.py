@@ -1,6 +1,5 @@
 """数据加载与预处理模块：读取 Image_Anomaly_Detection 数据集。"""
 import os
-import hashlib
 from pathlib import Path
 from typing import List, Tuple
 
@@ -19,20 +18,6 @@ def resolve_data_root(root: str) -> str:
     if not (root / "image_anomaly_labels.json").is_file():
         raise FileNotFoundError(f"未找到图像异常检测数据: {root}")
     return str(root)
-
-
-def training_context(fit_subset: Subset) -> dict:
-    """绑定实际拟合样本、内容和预处理，防止缓存跨划分/数据版本复用。"""
-    dataset = fit_subset.dataset
-    digest = hashlib.sha256()
-    for index in fit_subset.indices:
-        name = dataset.files[index]
-        path = Path(dataset.root) / dataset.category / dataset.split / dataset.subdir / name
-        digest.update(name.encode("utf-8"))
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return {"format_version": 1, "category": dataset.category,
-            "fit_digest": digest.hexdigest(), "fit_count": len(fit_subset),
-            "transform": repr(dataset.transform)}
 
 
 class AnomalyImageDataset(Dataset):
@@ -71,14 +56,6 @@ class AnomalyImageDataset(Dataset):
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406],
                                  std=[0.229, 0.224, 0.225]),
-        ])
-
-    @staticmethod
-    def ae_transform():
-        """自编码器专用变换：像素归一化到 [0,1]（Sigmoid 输出匹配）。"""
-        return transforms.Compose([
-            transforms.Resize((256, 256)),
-            transforms.ToTensor(),
         ])
 
     def __len__(self):

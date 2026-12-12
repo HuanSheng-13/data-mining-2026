@@ -65,3 +65,5 @@ Desktop.ini
 # Keep the published comparison results separate from local reproductions.
 /results/task3/reproduced/
 /results/task4/reproduced/
+
+LaTeXreport/

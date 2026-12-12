@@ -18,7 +18,7 @@ extension2_finance_agent/
 ├── artifacts/final/         # 可重建索引，不提交
 └── outputs/                 # 新运行与冻结文件，不覆盖已有结果
 results/extension2/          # 当前最终方案的train/test原始证据
-report/extension2.md         # 方法、结果与分析的初版报告
+report/extension2.md         # 方法、结果与分析
 data/financeqa/FinanceQA/    # 老师的原始数据包，保持不变
 ```
 
@@ -132,7 +132,7 @@ test评分替换为 `--split test` 与对应路径，要求完整test运行已�
 
 ## 交付
 
-方法、结果与局限见[初版实验报告](../report/extension2.md)，文件索引见[结果说明](../results/README.md#extension2)，原始证据位于 `results/extension2/`。仅保留本方案的实现、测试、文档和结果，早期方案保存在Git历史。报告初稿供C统一核对、完善和导出正式课程报告。
+方法、结果与局限见[实验分析](../report/extension2.md)，文件索引见[结果说明](../results/README.md#extension2)，原始证据位于 `results/extension2/`。仅保留本方案的实现、测试、文档和结果，早期方案保存在Git历史。正式课程报告另以PDF提交。
 
 只核查已交付材料、不调用模型：
 

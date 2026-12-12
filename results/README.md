@@ -24,20 +24,16 @@
 
 ## 任务2：图像异常检测
 
-### 结果文件
+仅保留冻结ResNet-18局部正常特征记忆库主实验。
 
 | 文件 | 内容 |
 | --- | --- |
-| `task2/compare/metrics_table.csv` | 两个类别的AE、记忆库及探索性融合指标 |
-| `task2/autoencoder/summary.json`、`task2/patchcore/summary.json` | 两个独立方法的指标汇总 |
-| `task2/autoencoder/各类别/metrics.json`、`task2/patchcore/各类别/metrics.json` | 各类别的精确指标与固定阈值 |
-| `task2/fusion_summary.json` | 探索性融合权重、缩放范围和指标 |
-| `task2/run.json`、`task2/verification.json` | 实验设置、环境与验证记录 |
-| `task2/compare/*.png`、`task2/各方法/各类别/*.png` | ROC对比、分数分布与局部距离热力图 |
+| `task2/patchcore/summary.json` | 两个类别的主方法指标 |
+| `task2/patchcore/各类别/metrics.json` | 精确指标与正常校准阈值 |
+| `task2/patchcore/各类别/*.png` | ROC、分数分布和局部距离热力图 |
+| `task2/run.json`、`task2/verification.json` | 原运行参数摘录与历史主方法验证 |
 
-### 结果概述
-
-主方案hazelnut、zipper的AUROC分别为1.0000、0.94375，检出15/15、13/15张异常图像，分别误报1张和2张正常图像。AE基线较弱；融合没有提升主方案的AUROC，且使用测试标签选权重，仅作补充分析。
+hazelnut、zipper的AUROC分别为1.0000、0.94375，检出15/15、13/15张异常图像，分别误报1张和2张正常图像。原始数据与大型中间产物不提交Git。
 
 <a id="task3"></a>
 

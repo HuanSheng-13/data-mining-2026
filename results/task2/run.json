@@ -2,9 +2,7 @@
   "arguments": {
     "data_dir": "data/image_anomaly",
     "output_dir": "results/task2",
-    "experiment": "all",
     "device": "cpu",
-    "epochs": 10,
     "batch_size": 16,
     "seed": 42,
     "calibration_fraction": 0.1,
@@ -23,5 +21,6 @@
     "sklearn": "1.7.2",
     "numpy": "2.3.5"
   },
-  "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "scope": "Main-method settings extracted from the original saved run; not a newly executed run."
 }
